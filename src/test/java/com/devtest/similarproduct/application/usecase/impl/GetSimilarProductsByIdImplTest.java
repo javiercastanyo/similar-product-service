@@ -41,7 +41,7 @@ class GetSimilarProductsByIdImplTest {
     class SuccessTests {
 
         @Test
-        @DisplayName("Should return lis empty when not found similar products and valid id is given")
+        @DisplayName("Should return list empty when not found similar products and valid id is given")
         void shouldReturnLisEmptyWhenNotFoundSimilarProductsAndValidIdIsGiven() {
             //given
 

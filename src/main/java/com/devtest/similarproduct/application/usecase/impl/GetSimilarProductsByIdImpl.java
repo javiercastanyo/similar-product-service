@@ -8,12 +8,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.stream.Stream;
 
 @Service
 public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
 
-    private static Logger log = LoggerFactory.getLogger(GetSimilarProductsByIdImpl.class);
+    private static final Logger log = LoggerFactory.getLogger(GetSimilarProductsByIdImpl.class);
 
     private final ProductClientPort productClientPort;
 
@@ -26,17 +26,13 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
         log.info("Get similar products by productId: {}", productId);
         var similarProductsIds = productClientPort.getSimilarProductIdsByProductId(productId);
         log.debug("Similar Products Ids: {}", similarProductsIds);
-
-        return similarProductsIds.stream()
-                .map(productSimilarId -> {
-                    try {
-                        return productClientPort.getProductDetailById(productSimilarId);
-                    } catch (Exception e) {
-                        log.error("Error retrieving product detail for id {}: {}", productSimilarId, e.getMessage(), e);
-                        return null;
-                    }
-                })
-                .filter(Objects::nonNull)
-                .toList();
+        return similarProductsIds.stream().flatMap(id -> {
+            try {
+                return Stream.of(productClientPort.getProductDetailById(id));
+            } catch (Exception e) {
+                log.error("Error retrieving product detail for id {}: {}", id, e.getMessage(), e);
+                return Stream.empty();
+            }
+        }).toList();
     }
 }
