@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
@@ -25,8 +26,17 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
         log.info("Get similar products by productId: {}", productId);
         var similarProductsIds = productClientPort.getSimilarProductIdsByProductId(productId);
         log.debug("Similar Products Ids: {}", similarProductsIds);
+
         return similarProductsIds.stream()
-                .map(productClientPort::getProductDetailById)
+                .map(productSimilarId -> {
+                    try {
+                        return productClientPort.getProductDetailById(productSimilarId);
+                    } catch (Exception e) {
+                        log.error("Error retrieving product detail for id {}: {}", productSimilarId, e.getMessage(), e);
+                        return null;
+                    }
+                })
+                .filter(Objects::nonNull)
                 .toList();
     }
 }
