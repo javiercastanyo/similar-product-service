@@ -31,4 +31,14 @@ public class ProductDetail {
     public Boolean getAvailability() {
         return availability;
     }
+
+    @Override
+    public String toString() {
+        return "ProductDetail{" +
+                "id='" + id + '\'' +
+                ", name='" + name + '\'' +
+                ", price=" + price +
+                ", availability=" + availability +
+                '}';
+    }
 }
