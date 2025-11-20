@@ -1,23 +1,26 @@
 package com.devtest.similarproduct.infrastructure.adapter;
 
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductNotFoundException;
 import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
 import com.devtest.similarproduct.domain.model.valueobject.ProductId;
 import com.devtest.similarproduct.domain.model.valueobject.ProductName;
 import com.devtest.similarproduct.infrastructure.dto.ExternalProductDetail;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class ProductClientAdapter implements ProductClientPort {
 
+    private static final Logger log = LoggerFactory.getLogger(ProductClientAdapter.class);
     private final WebClient webClient;
 
     public ProductClientAdapter(WebClient.Builder builder) {
@@ -41,9 +44,9 @@ public class ProductClientAdapter implements ProductClientPort {
     }
 
     @Override
-    public Product getProductById(String productId) throws ProductNotFoundException, ProductServiceUnavailableException {
+    public Optional<Product> getProductById(String productId) throws ProductServiceUnavailableException {
         try {
-            return webClient.get()
+            Product product = webClient.get()
                     .uri("/product/{productId}", productId)
                     .retrieve()
                     .bodyToMono(ExternalProductDetail.class)
@@ -54,8 +57,10 @@ public class ProductClientAdapter implements ProductClientPort {
                             productDetailExternal.availability()
                     ))
                     .block();
+            return Optional.ofNullable(product);
         } catch (WebClientResponseException.NotFound ex) {
-            throw new ProductNotFoundException(productId);
+            log.error("Product not found for id {}: {}", productId, ex.getMessage(), ex);
+            return Optional.empty();
         } catch (WebClientResponseException ex) {
             throw new ProductServiceUnavailableException("Error calling external service: " + ex.getStatusCode(), ex);
         }

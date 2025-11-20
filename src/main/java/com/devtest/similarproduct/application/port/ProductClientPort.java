@@ -6,6 +6,7 @@ import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundExcepti
 import com.devtest.similarproduct.domain.model.Product;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductClientPort {
 
@@ -20,9 +21,9 @@ public interface ProductClientPort {
     /**
      * Getting Product by ProductId
      * @param productId id of the Product
-     * @return Product
+     * @return Optional<Product>
      * @throws ProductNotFoundException, ProductServiceUnavailableException
      */
-    Product getProductById(String productId) throws ProductNotFoundException, ProductServiceUnavailableException;
+    Optional<Product> getProductById(String productId) throws ProductNotFoundException, ProductServiceUnavailableException;
 
 }

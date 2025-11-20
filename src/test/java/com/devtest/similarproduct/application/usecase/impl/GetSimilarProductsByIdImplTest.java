@@ -4,7 +4,6 @@ import com.devtest.similarproduct.application.dto.ProductRequest;
 import com.devtest.similarproduct.application.exception.ProductRequestValidationException;
 import com.devtest.similarproduct.application.mapper.ProductMapper;
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductNotFoundException;
 import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
@@ -25,6 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -77,7 +77,7 @@ class GetSimilarProductsByIdImplTest {
             when(productClientPort.getProductById(anyString()))
                     .thenAnswer(invocation -> {
                         String id = invocation.getArgument(0);
-                        return productMap.get(id);
+                        return Optional.of(productMap.get(id));
                     });
 
             var response = getSimilarProductsById.execute(productRequest);
@@ -117,9 +117,9 @@ class GetSimilarProductsByIdImplTest {
                     .thenAnswer(invocation -> {
                         String id = invocation.getArgument(0);
                         if (id.equals("201")) {
-                            throw new ProductNotFoundException(id);
+                            return Optional.empty();
                         }
-                        return productMap.get(id);
+                        return Optional.of(productMap.get(id));
                     });
 
             var response = getSimilarProductsById.execute(productRequest);
@@ -143,7 +143,7 @@ class GetSimilarProductsByIdImplTest {
             //given
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of("201"));
-            when(productClientPort.getProductById("201")).thenThrow(new ProductNotFoundException("201"));
+            when(productClientPort.getProductById("201")).thenReturn(Optional.empty());
 
             var response = getSimilarProductsById.execute(productRequest);
             //then

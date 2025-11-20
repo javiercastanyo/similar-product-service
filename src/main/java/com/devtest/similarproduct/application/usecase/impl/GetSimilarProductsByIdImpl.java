@@ -6,7 +6,6 @@ import com.devtest.similarproduct.application.exception.ProductRequestValidation
 import com.devtest.similarproduct.application.mapper.ProductMapper;
 import com.devtest.similarproduct.application.port.ProductClientPort;
 import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
-import com.devtest.similarproduct.domain.exception.ProductNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -34,16 +33,8 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
         var similarProductsIds = productClientPort.getSimilarProductIdsByProductId(productRequest.productId());
         log.debug("Similar Products Ids: {}", similarProductsIds);
         return similarProductsIds.stream().map(id -> {
-                            try {
-                                var product = productClientPort.getProductById(id);
-                                return ProductMapper.toProductDetail(product);
-                            } catch (ProductNotFoundException e) {
-                                log.error("Product detail not found for id {}: {}", id, e.getMessage(), e);
-                                return null;
-                            }
-                        }
-                ).filter(Objects::nonNull)
-                .collect(Collectors.toCollection(LinkedHashSet::new)).stream().toList();
+            return productClientPort.getProductById(id).map(ProductMapper::toProductDetail).orElse(null);
+        }).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new)).stream().toList();
     }
 
     private void assertProductRequest(ProductRequest productRequest) {
