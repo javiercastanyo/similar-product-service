@@ -6,7 +6,7 @@ import com.devtest.similarproduct.application.exception.ProductRequestValidation
 import com.devtest.similarproduct.application.mapper.ProductMapper;
 import com.devtest.similarproduct.application.port.ProductClientPort;
 import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
-import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
+import com.devtest.similarproduct.domain.exception.ProductNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -35,7 +35,7 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
             try {
                 var product = productClientPort.getProductById(id);
                 return ProductMapper.toProductDetail(product);
-            } catch (ProductDetailNotFoundException e) {
+            } catch (ProductNotFoundException e) {
                 log.error("Product detail not found for id {}: {}", id, e.getMessage(), e);
                 return null;
             }

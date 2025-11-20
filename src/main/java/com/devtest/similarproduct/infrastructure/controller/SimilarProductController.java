@@ -34,7 +34,7 @@ public class SimilarProductController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "List of similar products returned successfully"),
             @ApiResponse(responseCode = "404", description = "Product not found"),
-            @ApiResponse(responseCode = "409", description = "Product not available"),
+            @ApiResponse(responseCode = "503", description = "Product Service not available"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/{productId}/similar")

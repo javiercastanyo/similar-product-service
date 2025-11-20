@@ -4,8 +4,8 @@ import com.devtest.similarproduct.application.dto.ProductRequest;
 import com.devtest.similarproduct.application.exception.ProductRequestValidationException;
 import com.devtest.similarproduct.application.mapper.ProductMapper;
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
+import com.devtest.similarproduct.domain.exception.ProductNotFoundException;
+import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
 import com.devtest.similarproduct.domain.model.valueobject.ProductId;
@@ -117,7 +117,7 @@ class GetSimilarProductsByIdImplTest {
                     .thenAnswer(invocation -> {
                         String id = invocation.getArgument(0);
                         if (id.equals("201")) {
-                            throw new ProductDetailNotFoundException(id);
+                            throw new ProductNotFoundException(id);
                         }
                         return productMap.get(id);
                     });
@@ -143,7 +143,7 @@ class GetSimilarProductsByIdImplTest {
             //given
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of("201"));
-            when(productClientPort.getProductById("201")).thenThrow(new ProductDetailNotFoundException("201"));
+            when(productClientPort.getProductById("201")).thenThrow(new ProductNotFoundException("201"));
 
             var response = getSimilarProductsById.execute(productRequest);
             //then
@@ -188,9 +188,9 @@ class GetSimilarProductsByIdImplTest {
         //given
 
             //when
-            when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenThrow(new ProductServiceUnavailabilityException("Service is down", null));
+            when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenThrow(new ProductServiceUnavailableException("Service is down", null));
             //then
-            assertThrows(ProductServiceUnavailabilityException.class, () -> getSimilarProductsById.execute(productRequest));
+            assertThrows(ProductServiceUnavailableException.class, () -> getSimilarProductsById.execute(productRequest));
         }
         @Test
         @DisplayName("Should throw ProducServiceUnavailibityException when service is down in getProductDetailById")
@@ -199,9 +199,9 @@ class GetSimilarProductsByIdImplTest {
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of("200", "201", "202"));
             when(productClientPort.getProductById(anyString()))
-                    .thenThrow(new ProductServiceUnavailabilityException("Service is down", null));
+                    .thenThrow(new ProductServiceUnavailableException("Service is down", null));
             //then
-            assertThrows(ProductServiceUnavailabilityException.class, () -> getSimilarProductsById.execute(productRequest));
+            assertThrows(ProductServiceUnavailableException.class, () -> getSimilarProductsById.execute(productRequest));
         }
     }
 }
