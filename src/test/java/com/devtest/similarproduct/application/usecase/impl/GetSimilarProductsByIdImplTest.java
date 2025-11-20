@@ -2,6 +2,7 @@ package com.devtest.similarproduct.application.usecase.impl;
 
 import com.devtest.similarproduct.application.port.ProductClientPort;
 import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
+import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.ProductDetail;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,6 +91,7 @@ class GetSimilarProductsByIdImplTest {
                             .orElseThrow(() -> new AssertionError("Expected product with 202 not found")))
             );
         }
+
         @Test
         @DisplayName("Should return SimilarProducts although throw ProductDetailNotFoundException when valid id is given")
         void shouldReturnSimilarProductsAlthoughThrowProductDetailNotFoundExceptionWhenValidIdIsGiven() {
@@ -126,6 +128,7 @@ class GetSimilarProductsByIdImplTest {
                             .orElseThrow(() -> new AssertionError("Expected product with 202 not found")))
             );
         }
+
         @Test
         @DisplayName("Should return List Empty although throw ProductDetailNotFoundException when valid id is given")
         void shouldReturnListEmptyAlthoughThrowProductDetailNotFoundExceptionWhenValidIdIsGiven() {
@@ -144,14 +147,36 @@ class GetSimilarProductsByIdImplTest {
     @Nested
     class ExceptionTests {
         @Test
-        @DisplayName("Should return SimilarProductNotFoundException when valid id is given")
-        void shouldReturnSimilarProductNotFoundExceptionWhenValidIdIsGiven() {
+        @DisplayName("Should throw SimilarProductNotFoundException when valid id is given and not found similar products")
+        void shouldThrowSimilarProductNotFoundExceptionWhenValidIdIsGivenAndNotFoundSimilarProducts() {
             //given
             var productId = "99";
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productId)).thenThrow(new SimilarProductNotFoundException(productId));
             //then
             assertThrows(SimilarProductNotFoundException.class, () -> getSimilarProductsById.execute(productId));
+        }
+        @Test
+        @DisplayName("Should throw ProducServiceUnavailibityException when service is down in getSimilarProductIds")
+        void shouldThrowProducServiceUnavailibityExceptionWhenServiceIsDownInGetSimilarProductIds() {
+        //given
+            var productId = "99";
+            //when
+            when(productClientPort.getSimilarProductIdsByProductId(productId)).thenThrow(new ProductServiceUnavailabilityException("Service is down", null));
+            //then
+            assertThrows(ProductServiceUnavailabilityException.class, () -> getSimilarProductsById.execute(productId));
+        }
+        @Test
+        @DisplayName("Should throw ProducServiceUnavailibityException when service is down in getProductDetailById")
+        void shouldThrowProducServiceUnavailibityExceptionWhenServiceIsDownInGetProductDetailById() {
+            //given
+            var productId = "99";
+            //when
+            when(productClientPort.getSimilarProductIdsByProductId(productId)).thenReturn(List.of("200", "201", "202"));
+            when(productClientPort.getProductDetailById(anyString()))
+                    .thenThrow(new ProductServiceUnavailabilityException("Service is down", null));
+            //then
+            assertThrows(ProductServiceUnavailabilityException.class, () -> getSimilarProductsById.execute(productId));
         }
     }
 }

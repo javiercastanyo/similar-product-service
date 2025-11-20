@@ -1,0 +1,53 @@
+package com.devtest.similarproduct.infrastructure.adapter;
+
+import com.devtest.similarproduct.application.port.ProductClientPort;
+import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
+import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
+import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
+import com.devtest.similarproduct.domain.model.ProductDetail;
+import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import java.util.List;
+
+@Component
+public class ProductClientAdapter implements ProductClientPort {
+
+    private final WebClient webClient;
+
+    public ProductClientAdapter(WebClient.Builder builder) {
+        this.webClient = builder.baseUrl("http://localhost:3001").build();
+    }
+
+    @Override
+    public List<String> getSimilarProductIdsByProductId(String productId) throws SimilarProductNotFoundException, ProductServiceUnavailabilityException {
+        try {
+            return webClient.get()
+                    .uri("/product/{productId}/similarids", productId)
+                    .retrieve()
+                    .bodyToFlux(String.class)
+                    .collectList()
+                    .block();
+        } catch (WebClientResponseException.NotFound ex) {
+            throw new SimilarProductNotFoundException(productId);
+        } catch (WebClientResponseException ex) {
+            throw new ProductServiceUnavailabilityException("Error calling external service: " + ex.getStatusCode(), ex);
+        }
+    }
+
+    @Override
+    public ProductDetail getProductDetailById(String productId) throws ProductDetailNotFoundException, ProductServiceUnavailabilityException {
+        try {
+            return webClient.get()
+                    .uri("/product/{productId}", productId)
+                    .retrieve()
+                    .bodyToMono(ProductDetail.class)
+                    .block();
+        } catch (WebClientResponseException.NotFound ex) {
+            throw new ProductDetailNotFoundException(productId);
+        } catch (WebClientResponseException ex) {
+            throw new ProductServiceUnavailabilityException("Error calling external service: " + ex.getStatusCode(), ex);
+        }
+    }
+}
