@@ -1,0 +1,21 @@
+server:
+  port: 5000
+
+spring:
+  application:
+    name: Similar-Products
+
+logging:
+  level:
+    root: INFO
+    com.devtest.similarproduct: DEBUG
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  info:
+    title: Similar Product API
+    description: API for retrieving product details and similar products
+    version: 1.0.0

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Component
@@ -26,8 +27,8 @@ public class ProductClientAdapter implements ProductClientPort {
             return webClient.get()
                     .uri("/product/{productId}/similarids", productId)
                     .retrieve()
-                    .bodyToFlux(String.class)
-                    .collectList()
+                    .bodyToMono(String[].class)
+                    .map(Arrays::asList)
                     .block();
         } catch (WebClientResponseException.NotFound ex) {
             throw new SimilarProductNotFoundException(productId);
