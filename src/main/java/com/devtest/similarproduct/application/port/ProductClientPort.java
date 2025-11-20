@@ -3,7 +3,7 @@ package com.devtest.similarproduct.application.port;
 import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
 import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
-import com.devtest.similarproduct.domain.model.ProductDetail;
+import com.devtest.similarproduct.domain.model.Product;
 
 import java.util.List;
 
@@ -18,11 +18,11 @@ public interface ProductClientPort {
     List<String> getSimilarProductIdsByProductId(String productId) throws SimilarProductNotFoundException, ProductServiceUnavailabilityException;
 
     /**
-     * Getting Product Detail by ProductId
+     * Getting Product by ProductId
      * @param productId id of the Product
-     * @return ProductDetail Detail of the Product
+     * @return Product
      * @throws ProductDetailNotFoundException, ProductServiceUnavailabilityException
      */
-    ProductDetail getProductDetailById(String productId) throws ProductDetailNotFoundException, ProductServiceUnavailabilityException;
+    Product getProductById(String productId) throws ProductDetailNotFoundException, ProductServiceUnavailabilityException;
 
 }

@@ -1,26 +1,29 @@
 package com.devtest.similarproduct.domain.model;
 
+import com.devtest.similarproduct.domain.model.valueobject.ProductId;
+import com.devtest.similarproduct.domain.model.valueobject.ProductName;
+
 import java.math.BigDecimal;
 
-public class ProductDetail {
+public class Product {
 
-    private final String id;
-    private final String name;
+    private final ProductId id;
+    private final ProductName name;
     private final BigDecimal price;
     private final Boolean availability;
 
-    public ProductDetail(String id, String name, BigDecimal price, Boolean availability) {
+    public Product(ProductId id, ProductName name, BigDecimal price, Boolean availability) {
         this.id = id;
         this.name = name;
         this.price = price;
         this.availability = availability;
     }
 
-    public String getId() {
+    public ProductId getId() {
         return id;
     }
 
-    public String getName() {
+    public ProductName getName() {
         return name;
     }
 
@@ -34,7 +37,7 @@ public class ProductDetail {
 
     @Override
     public String toString() {
-        return "ProductDetail{" +
+        return "Product{" +
                 "id='" + id + '\'' +
                 ", name='" + name + '\'' +
                 ", price=" + price +

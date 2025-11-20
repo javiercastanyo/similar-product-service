@@ -1,7 +1,8 @@
 package com.devtest.similarproduct.infrastructure.controller;
 
+import com.devtest.similarproduct.application.dto.ProductDetail;
+import com.devtest.similarproduct.application.dto.ProductRequest;
 import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
-import com.devtest.similarproduct.domain.model.ProductDetail;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -42,6 +43,6 @@ public class SimilarProductController {
             @PathVariable
             @Pattern(regexp = "\\d+", message = "ProductId must be numeric")
             String productId) {
-        return getSimilarProductsById.execute(productId);
+        return getSimilarProductsById.execute(new ProductRequest(productId));
     }
 }

@@ -1,5 +1,6 @@
 package com.devtest.similarproduct.infrastructure.exception;
 
+import com.devtest.similarproduct.application.exception.ProductRequestValidationException;
 import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -18,6 +19,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, String> handleSimilarProductNotFound(SimilarProductNotFoundException ex) {
         return Map.of("Product Not found", ex.getMessage());
+    }
+    @ExceptionHandler(ProductRequestValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleSimilarProductNotFound(ProductRequestValidationException ex) {
+        return Map.of("Product Request", ex.getMessage());
     }
 
     @ExceptionHandler(ProductServiceUnavailabilityException.class)

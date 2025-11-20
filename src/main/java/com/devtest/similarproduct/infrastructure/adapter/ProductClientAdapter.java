@@ -4,7 +4,10 @@ import com.devtest.similarproduct.application.port.ProductClientPort;
 import com.devtest.similarproduct.domain.exception.ProductDetailNotFoundException;
 import com.devtest.similarproduct.domain.exception.ProductServiceUnavailabilityException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
-import com.devtest.similarproduct.domain.model.ProductDetail;
+import com.devtest.similarproduct.domain.model.Product;
+import com.devtest.similarproduct.domain.model.valueobject.ProductId;
+import com.devtest.similarproduct.domain.model.valueobject.ProductName;
+import com.devtest.similarproduct.infrastructure.dto.ExternalProductDetail;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
@@ -38,12 +41,18 @@ public class ProductClientAdapter implements ProductClientPort {
     }
 
     @Override
-    public ProductDetail getProductDetailById(String productId) throws ProductDetailNotFoundException, ProductServiceUnavailabilityException {
+    public Product getProductById(String productId) throws ProductDetailNotFoundException, ProductServiceUnavailabilityException {
         try {
             return webClient.get()
                     .uri("/product/{productId}", productId)
                     .retrieve()
-                    .bodyToMono(ProductDetail.class)
+                    .bodyToMono(ExternalProductDetail.class)
+                    .map(productDetailExternal -> new Product(
+                            new ProductId(productDetailExternal.id()),
+                            new ProductName(productDetailExternal.name()),
+                            productDetailExternal.price() != null ? java.math.BigDecimal.valueOf(productDetailExternal.price()) : null,
+                            productDetailExternal.availability()
+                    ))
                     .block();
         } catch (WebClientResponseException.NotFound ex) {
             throw new ProductDetailNotFoundException(productId);
