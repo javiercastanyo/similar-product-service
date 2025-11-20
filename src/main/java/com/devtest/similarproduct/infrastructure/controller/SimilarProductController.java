@@ -41,7 +41,7 @@ public class SimilarProductController {
     public List<ProductDetail> getSimilarProducts(
             @Parameter(description = "The productId to search similar products for", example = "123")
             @PathVariable
-            @Pattern(regexp = "\\d+", message = "ProductId must be numeric")
+            @Pattern(regexp = "\\d+", message = "ProductId must be numeric and contain at least one digit")
             String productId) {
         return getSimilarProductsById.execute(new ProductRequest(productId));
     }

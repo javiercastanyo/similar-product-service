@@ -30,7 +30,6 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Map<String, Object> handleProductServiceUnavailability(ProductServiceUnavailableException ex) {
         return Map.of(
-                "status", 503,
                 "error", "Service Unavailable",
                 "message", ex.getMessage()
         );
@@ -47,7 +46,6 @@ public class GlobalExceptionHandler {
                 .toList();
 
         return Map.of(
-                "status", 400,
                 "error", "Bad Request",
                 "details", details
         );
