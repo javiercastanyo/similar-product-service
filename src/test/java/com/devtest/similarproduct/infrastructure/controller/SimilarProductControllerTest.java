@@ -3,7 +3,7 @@ package com.devtest.similarproduct.infrastructure.controller;
 import com.devtest.similarproduct.application.dto.ProductDetail;
 import com.devtest.similarproduct.application.dto.ProductRequest;
 import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
+import com.devtest.similarproduct.domain.exception.ProductServiceInternalErrorException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -86,12 +86,12 @@ class SimilarProductControllerTest {
     }
 
     @Test
-    void shouldReturnProductUnavailable_thenReturns409() throws Exception {
+    void shouldReturnProductServiceInteralErrorException_thenReturns500() throws Exception {
         var uri = uriBuilder.build("888").toString();
         when(getSimilarProductsById.execute(new ProductRequest("888")))
-                .thenThrow(new ProductServiceUnavailableException("Product not available", null));
+                .thenThrow(new ProductServiceInternalErrorException("Internal server error", new Throwable("Service down")));
 
         mockMvc.perform(get(uri))
-                .andExpect(status().isServiceUnavailable());
+                .andExpect(status().isInternalServerError());
     }
 }

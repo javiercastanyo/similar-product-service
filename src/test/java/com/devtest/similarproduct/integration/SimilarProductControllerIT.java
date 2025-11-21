@@ -2,12 +2,11 @@ package com.devtest.similarproduct.integration;
 
 import com.devtest.similarproduct.application.dto.ProductDetail;
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
+import com.devtest.similarproduct.domain.exception.ProductServiceInternalErrorException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
 import com.devtest.similarproduct.domain.model.valueobject.ProductId;
 import com.devtest.similarproduct.domain.model.valueobject.ProductName;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -114,15 +113,15 @@ class SimilarProductControllerIT {
     }
 
     @Test
-    void shouldReturnServiceUnavailableExceptiondWhenExtermalServiceProductHasFailed() {
+    void shouldReturnInternalServerExceptiondWhenExtermalServiceProductHasFailed() {
         var productId = "1";
         var uri = uriBuilder.build(productId).toString();
         when(productClientPort.getSimilarProductIdsByProductId(productId))
-                .thenThrow(new ProductServiceUnavailableException(productId, new Throwable("Service Unavailable")));
+                .thenThrow(new ProductServiceInternalErrorException(productId, new Throwable("Error calling external service")));
         ResponseEntity<String> response =
                 restTemplate.getForEntity(uri, String.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
-        assertThat(response.getBody()).contains("Service Unavailable");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody()).contains("Internal Server Error");
     }
 }

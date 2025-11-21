@@ -1,7 +1,7 @@
 package com.devtest.similarproduct.infrastructure.adapter;
 
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
+import com.devtest.similarproduct.domain.exception.ProductServiceInternalErrorException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
 import com.devtest.similarproduct.domain.model.valueobject.ProductId;
@@ -28,7 +28,7 @@ public class ProductClientAdapter implements ProductClientPort {
     }
 
     @Override
-    public List<String> getSimilarProductIdsByProductId(String productId) throws SimilarProductNotFoundException, ProductServiceUnavailableException {
+    public List<String> getSimilarProductIdsByProductId(String productId) throws SimilarProductNotFoundException, ProductServiceInternalErrorException {
         try {
             return webClient.get()
                     .uri("/product/{productId}/similarids", productId)
@@ -39,12 +39,12 @@ public class ProductClientAdapter implements ProductClientPort {
         } catch (WebClientResponseException.NotFound ex) {
             throw new SimilarProductNotFoundException(productId);
         } catch (WebClientResponseException ex) {
-            throw new ProductServiceUnavailableException("Error calling external service: " + ex.getStatusCode(), ex);
+            throw new ProductServiceInternalErrorException("Error calling external service: " + ex.getStatusCode(), ex);
         }
     }
 
     @Override
-    public Optional<Product> getProductById(String productId) throws ProductServiceUnavailableException {
+    public Optional<Product> getProductById(String productId) throws ProductServiceInternalErrorException {
         try {
             Product product = webClient.get()
                     .uri("/product/{productId}", productId)
@@ -62,7 +62,8 @@ public class ProductClientAdapter implements ProductClientPort {
             log.error("Product not found for id {}: {}", productId, ex.getMessage(), ex);
             return Optional.empty();
         } catch (WebClientResponseException ex) {
-            throw new ProductServiceUnavailableException("Error calling external service: " + ex.getStatusCode(), ex);
+            log.error("Error calling to external service with productId: {}: {}", productId, ex.getMessage(), ex);
+            return Optional.empty();
         }
     }
 }

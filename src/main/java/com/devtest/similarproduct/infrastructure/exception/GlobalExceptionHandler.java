@@ -1,7 +1,7 @@
 package com.devtest.similarproduct.infrastructure.exception;
 
 import com.devtest.similarproduct.application.exception.ProductRequestValidationException;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
+import com.devtest.similarproduct.domain.exception.ProductServiceInternalErrorException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
@@ -26,11 +26,11 @@ public class GlobalExceptionHandler {
         return Map.of("Product Request", ex.getMessage());
     }
 
-    @ExceptionHandler(ProductServiceUnavailableException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public Map<String, Object> handleProductServiceUnavailability(ProductServiceUnavailableException ex) {
+    @ExceptionHandler(ProductServiceInternalErrorException.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Map<String, Object> handleProductServiceUnavailability(ProductServiceInternalErrorException ex) {
         return Map.of(
-                "error", "Service Unavailable",
+                "error", "Internal Server Error",
                 "message", ex.getMessage()
         );
     }
