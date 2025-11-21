@@ -4,6 +4,12 @@ server:
 spring:
   application:
     name: Similar-Products
+  mvc:
+    async:
+      request-timeout: -1
+  webflux:
+    session:
+      timeout: 60s
 
 logging:
   level:

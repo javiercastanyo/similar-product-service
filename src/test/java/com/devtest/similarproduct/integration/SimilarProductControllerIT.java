@@ -17,10 +17,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.util.UriBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -44,15 +45,17 @@ class SimilarProductControllerIT {
         var productId = "123";
         var uri = uriBuilder.build(productId).toString();
 
-        var products = List.of(
+        var products = Flux.just(
                 new Product(new ProductId("33"), new ProductName("Shirt"), BigDecimal.valueOf(9.99), true),
                 new Product(new ProductId("44"), new ProductName("Jeans"), BigDecimal.valueOf(15.50), false),
                 new Product(new ProductId("55"), new ProductName("Boots"), BigDecimal.valueOf(29.90), true));
+
         when(productClientPort.getSimilarProductIdsByProductId(productId))
                 .thenReturn(List.of("33", "44", "55"));
-        when(productClientPort.getProductById("33")).thenReturn(Optional.of(products.stream().filter(p -> p.getId().value().equals("33")).findFirst().get()));
-        when(productClientPort.getProductById("44")).thenReturn(Optional.of(products.stream().filter(p -> p.getId().value().equals("44")).findFirst().get()));
-        when(productClientPort.getProductById("55")).thenReturn(Optional.of(products.stream().filter(p -> p.getId().value().equals("55")).findFirst().get()));
+        when(productClientPort.getProductById("33")).thenReturn(Mono.just(products.toStream().filter(p -> p.getId().value().equals("33")).findFirst().get()));
+        when(productClientPort.getProductById("44")).thenReturn(Mono.just(products.toStream().filter(p -> p.getId().value().equals("44")).findFirst().get()));
+        when(productClientPort.getProductById("55")).thenReturn(Mono.just(products.toStream().filter(p -> p.getId().value().equals("55")).findFirst().get()));
+
 
         ResponseEntity<List<ProductDetail>> response = restTemplate.exchange(
                 uri,

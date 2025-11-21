@@ -9,11 +9,8 @@ import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 @Service
 public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
@@ -27,14 +24,19 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
     }
 
     @Override
-    public List<ProductDetail> execute(ProductRequest productRequest) {
+    public Flux<ProductDetail> execute(ProductRequest productRequest) {
         assertProductRequest(productRequest);
         log.info("Get similar products by productId: {}", productRequest.productId());
         var similarProductsIds = productClientPort.getSimilarProductIdsByProductId(productRequest.productId());
         log.debug("Similar Products Ids: {}", similarProductsIds);
-        return similarProductsIds.stream().map(id -> {
-            return productClientPort.getProductById(id).map(ProductMapper::toProductDetail).orElse(null);
-        }).filter(Objects::nonNull).collect(Collectors.toCollection(LinkedHashSet::new)).stream().toList();
+
+        return Flux.fromIterable(similarProductsIds)
+                .flatMap(id -> productClientPort.getProductById(id)
+                        .map(ProductMapper::toProductDetail)
+                        .doOnError(e -> log.error("Error fetching product {}: {}", id, e.getMessage()))
+                        .onErrorResume(ex -> Mono.empty())
+                )
+                .distinct(ProductDetail::id);
     }
 
     private void assertProductRequest(ProductRequest productRequest) {

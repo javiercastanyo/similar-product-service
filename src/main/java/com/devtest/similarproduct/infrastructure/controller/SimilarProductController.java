@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
+import reactor.core.publisher.Flux;
 
 @Validated
 @RestController
@@ -37,7 +36,7 @@ public class SimilarProductController {
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping("/{productId}/similar")
-    public List<ProductDetail> getSimilarProducts(
+    public Flux<ProductDetail> getSimilarProducts(
             @Parameter(description = "The productId to search similar products for", example = "123")
             @PathVariable
             @Pattern(regexp = "\\d+", message = "ProductId must be numeric and contain at least one digit")

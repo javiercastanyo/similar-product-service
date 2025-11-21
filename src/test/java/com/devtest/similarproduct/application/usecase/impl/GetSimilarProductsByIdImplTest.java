@@ -4,7 +4,7 @@ import com.devtest.similarproduct.application.dto.ProductRequest;
 import com.devtest.similarproduct.application.exception.ProductRequestValidationException;
 import com.devtest.similarproduct.application.mapper.ProductMapper;
 import com.devtest.similarproduct.application.port.ProductClientPort;
-import com.devtest.similarproduct.domain.exception.ProductServiceUnavailableException;
+import com.devtest.similarproduct.domain.exception.ProductServiceInternalErrorException;
 import com.devtest.similarproduct.domain.exception.SimilarProductNotFoundException;
 import com.devtest.similarproduct.domain.model.Product;
 import com.devtest.similarproduct.domain.model.valueobject.ProductId;
@@ -20,11 +20,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Mono;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -56,9 +56,11 @@ class GetSimilarProductsByIdImplTest {
 
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of());
-            var response = getSimilarProductsById.execute(productRequest);
+            var responseFlux = getSimilarProductsById.execute(productRequest);
             //then
+            var response = responseFlux.collectList().block();
             assertTrue(response.isEmpty(), "Response is not empty");
+
         }
 
         @Test
@@ -77,10 +79,11 @@ class GetSimilarProductsByIdImplTest {
             when(productClientPort.getProductById(anyString()))
                     .thenAnswer(invocation -> {
                         String id = invocation.getArgument(0);
-                        return Optional.of(productMap.get(id));
+                        return Mono.just(productMap.get(id));
                     });
 
-            var response = getSimilarProductsById.execute(productRequest);
+            var responseFlux = getSimilarProductsById.execute(productRequest);
+            var response = responseFlux.collectList().block();
 
             //then
             assertAll(
@@ -117,12 +120,14 @@ class GetSimilarProductsByIdImplTest {
                     .thenAnswer(invocation -> {
                         String id = invocation.getArgument(0);
                         if (id.equals("201")) {
-                            return Optional.empty();
+                            return Mono.empty();
                         }
-                        return Optional.of(productMap.get(id));
+                        return Mono.just(productMap.get(id));
                     });
 
-            var response = getSimilarProductsById.execute(productRequest);
+            var responseFlux = getSimilarProductsById.execute(productRequest);
+            var response = responseFlux.collectList().block();
+
             //then
             assertAll(
                     () -> assertEquals(2, response.size(), "Response size is not expected"),
@@ -143,10 +148,12 @@ class GetSimilarProductsByIdImplTest {
             //given
             //when
             when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of("201"));
-            when(productClientPort.getProductById("201")).thenReturn(Optional.empty());
+            when(productClientPort.getProductById("201")).thenReturn(Mono.empty());
 
-            var response = getSimilarProductsById.execute(productRequest);
+            var responseFlux = getSimilarProductsById.execute(productRequest);
+            var response = responseFlux.collectList().block();
             //then
+            assertNotNull(response);
             assertTrue(response.isEmpty(), "Response is not empty");
         }
     }
@@ -183,25 +190,14 @@ class GetSimilarProductsByIdImplTest {
             assertThrows(SimilarProductNotFoundException.class, () -> getSimilarProductsById.execute(productRequest));
         }
         @Test
-        @DisplayName("Should throw ProducServiceUnavailibityException when service is down in getSimilarProductIds")
-        void shouldThrowProducServiceUnavailibityExceptionWhenServiceIsDownInGetSimilarProductIds() {
+        @DisplayName("Should throw ProducServiceInternalErrorException when service is down in getSimilarProductIds")
+        void shouldThrowProducServiceInternalErrorExceptionWhenServiceIsDownInGetSimilarProductIds() {
         //given
 
             //when
-            when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenThrow(new ProductServiceUnavailableException("Service is down", null));
+            when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenThrow(new ProductServiceInternalErrorException("Service is down", null));
             //then
-            assertThrows(ProductServiceUnavailableException.class, () -> getSimilarProductsById.execute(productRequest));
-        }
-        @Test
-        @DisplayName("Should throw ProducServiceUnavailibityException when service is down in getProductDetailById")
-        void shouldThrowProducServiceUnavailibityExceptionWhenServiceIsDownInGetProductDetailById() {
-            //given
-            //when
-            when(productClientPort.getSimilarProductIdsByProductId(productRequest.productId())).thenReturn(List.of("200", "201", "202"));
-            when(productClientPort.getProductById(anyString()))
-                    .thenThrow(new ProductServiceUnavailableException("Service is down", null));
-            //then
-            assertThrows(ProductServiceUnavailableException.class, () -> getSimilarProductsById.execute(productRequest));
+            assertThrows(ProductServiceInternalErrorException.class, () -> getSimilarProductsById.execute(productRequest));
         }
     }
 }

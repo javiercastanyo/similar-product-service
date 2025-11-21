@@ -12,10 +12,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 @Component
 public class ProductClientAdapter implements ProductClientPort {
@@ -44,26 +45,20 @@ public class ProductClientAdapter implements ProductClientPort {
     }
 
     @Override
-    public Optional<Product> getProductById(String productId) throws ProductServiceInternalErrorException {
-        try {
-            Product product = webClient.get()
-                    .uri("/product/{productId}", productId)
-                    .retrieve()
-                    .bodyToMono(ExternalProductDetail.class)
-                    .map(productDetailExternal -> new Product(
-                            new ProductId(productDetailExternal.id()),
-                            new ProductName(productDetailExternal.name()),
-                            productDetailExternal.price() != null ? java.math.BigDecimal.valueOf(productDetailExternal.price()) : null,
-                            productDetailExternal.availability()
-                    ))
-                    .block();
-            return Optional.ofNullable(product);
-        } catch (WebClientResponseException.NotFound ex) {
-            log.error("Product not found for id {}: {}", productId, ex.getMessage(), ex);
-            return Optional.empty();
-        } catch (WebClientResponseException ex) {
-            log.error("Error calling to external service with productId: {}: {}", productId, ex.getMessage(), ex);
-            return Optional.empty();
-        }
+    public Mono<Product> getProductById(String productId) {
+        return webClient.get()
+                .uri("/product/{productId}", productId)
+                .retrieve()
+                .bodyToMono(ExternalProductDetail.class)
+                .map(productDetailExternal -> new Product(
+                        new ProductId(productDetailExternal.id()),
+                        new ProductName(productDetailExternal.name()),
+                        productDetailExternal.price() != null ? BigDecimal.valueOf(productDetailExternal.price()) : null,
+                        productDetailExternal.availability()
+                ))
+                .onErrorResume(WebClientResponseException.NotFound.class,
+                        ex -> Mono.empty())
+                .onErrorMap(WebClientResponseException.class,
+                        ex -> new ProductServiceInternalErrorException("Error calling external service: " + ex.getStatusCode(), ex));
     }
 }
