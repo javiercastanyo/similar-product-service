@@ -8,6 +8,7 @@ import com.devtest.similarproduct.application.port.ProductClientPort;
 import com.devtest.similarproduct.application.usecase.GetSimilarProductsById;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -23,6 +24,7 @@ public class GetSimilarProductsByIdImpl implements GetSimilarProductsById {
         this.productClientPort = productClientPort;
     }
 
+    @Cacheable(cacheNames = "similarProducts", key = "#productRequest.productId()")
     @Override
     public Flux<ProductDetail> execute(ProductRequest productRequest) {
         assertProductRequest(productRequest);

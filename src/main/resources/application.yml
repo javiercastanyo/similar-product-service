@@ -10,6 +10,12 @@ spring:
   webflux:
     session:
       timeout: 60s
+  cache:
+    type: caffeine
+    cache-names: similarProducts
+
+caffeine:
+  spec: maximumSize=1000,expireAfterWrite=300s
 
 logging:
   level:
